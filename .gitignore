@@ -1,0 +1,25 @@
+# Executáveis e arquivos objeto compilados (C)
+*.exe
+*.o
+*.obj
+*.out
+*.dll
+*.so
+rlocus_engine
+test_poly
+
+# Arquivos JSON temporários gerados em tempo de execução
+output.json
+step_output.json
+
+# Cache e ambientes virtuais Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Configurações locais da IDE e do sistema operacional
+.vscode/
+.DS_Store
+Thumbs.db
