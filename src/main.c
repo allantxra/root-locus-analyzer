@@ -1,6 +1,8 @@
 #include "poly.h"
 #include "rlocus.h"
 #include "timedomain.h"
+#include "routh.h"
+#include "freq.h"
 #include "exporter.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -130,7 +132,13 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    if (exporter_save_json(rlocus_res, step_res, out_path) != 0) {
+    // Calcula tabela de Routh-Hurwitz e resposta em frequencia de Nyquist para K_step
+    RouthResult routh_res;
+    FreqResult freq_res;
+    routh_compute(N->coeffs, N->degree, D->coeffs, D->degree, k_step, k_min, k_max, &routh_res);
+    freq_compute(N->coeffs, N->degree, D->coeffs, D->degree, k_step, &freq_res);
+
+    if (exporter_save_json(rlocus_res, step_res, &routh_res, &freq_res, out_path) != 0) {
         fprintf(stderr, "Erro ao salvar arquivo JSON em '%s'.\n", out_path);
         timedomain_free(step_res);
         rlocus_free(rlocus_res);

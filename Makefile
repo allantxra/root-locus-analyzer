@@ -2,7 +2,7 @@ CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -O2 -Iinclude
 LDFLAGS = -lm
 
-SRCS = src/poly.c src/solver.c src/rlocus.c src/timedomain.c src/exporter.c src/main.c
+SRCS = src/poly.c src/solver.c src/rlocus.c src/timedomain.c src/routh.c src/freq.c src/exporter.c src/main.c
 OBJS = $(SRCS:.c=.o)
 
 TEST_POLY_SRCS = src/poly.c tests/test_poly.c

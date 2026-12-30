@@ -36,8 +36,12 @@ static void write_double_array(FILE *fp, const double *arr, int count) {
 
 int exporter_save_json(const RootLocusResult *rlocus_res,
                        const StepResponseResult *step_res,
+                       const RouthResult *routh_res,
+                       const FreqResult *freq_res,
                        const char *filepath) {
-    if ((rlocus_res == NULL && step_res == NULL) || filepath == NULL) {
+    int has_stability = (routh_res != NULL && freq_res != NULL);
+
+    if ((rlocus_res == NULL && step_res == NULL && !has_stability) || filepath == NULL) {
         return -1;
     }
 
@@ -49,6 +53,8 @@ int exporter_save_json(const RootLocusResult *rlocus_res,
     fprintf(fp, "{\n");
 
     if (rlocus_res != NULL) {
+        int has_after_rlocus = (step_res != NULL) || has_stability;
+
         fprintf(fp, "  \"open_loop\": {\n");
         fprintf(fp, "    \"poles\": ");
         write_complex_array(fp, rlocus_res->open_loop_poles, rlocus_res->num_poles, 4);
@@ -80,7 +86,7 @@ int exporter_save_json(const RootLocusResult *rlocus_res,
             write_complex_array(fp, rlocus_res->steps[s].roots, rlocus_res->num_poles, 6);
             fprintf(fp, "\n    }%s\n", (s < rlocus_res->num_steps - 1) ? "," : "");
         }
-        fprintf(fp, "  ]%s\n", (step_res != NULL) ? "," : "");
+        fprintf(fp, "  ]%s\n", has_after_rlocus ? "," : "");
     }
 
     if (step_res != NULL) {
@@ -103,6 +109,14 @@ int exporter_save_json(const RootLocusResult *rlocus_res,
 
         fprintf(fp, "    \"y\": ");
         write_double_array(fp, step_res->y, step_res->num_points);
+        fprintf(fp, "\n  }%s\n", has_stability ? "," : "");
+    }
+
+    if (has_stability) {
+        fprintf(fp, "  \"stability\": {\n    \"routh\": ");
+        routh_write_json(fp, routh_res);
+        fprintf(fp, ",\n    \"freq\": ");
+        freq_write_json(fp, freq_res);
         fprintf(fp, "\n  }\n");
     }
 
